@@ -1,0 +1,3 @@
+{
+  "presets": [["@babel/preset-env", { "targets": { "chrome": "38", "safari": "10" }, "modules": false }]]
+}
