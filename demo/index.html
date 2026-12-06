@@ -16,7 +16,12 @@
   </head>
   <body>
     <h3>videojs-wrapper demo (build first: npm run build)</h3>
-    <input id="url" size="80" placeholder="HLS/DASH URL (CMAF)" /><button id="go">Load</button>
+    <input
+      id="url"
+      size="80"
+      placeholder="HLS/DASH/MP4 URL"
+      value="https://www.w3schools.com/tags/mov_bbb.mp4"
+    /><button id="go">Load</button>
     <video id="v" playsinline></video>
     <pre id="log"></pre>
     <script src="../dist/videojs-wrapper.tv.js"></script>

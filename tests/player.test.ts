@@ -6,6 +6,7 @@ describe('guessType', () => {
   it('detects DASH and HLS', () => {
     expect(guessType('https://x/y.mpd?a=1')).toBe('application/dash+xml');
     expect(guessType('https://x/y.m3u8')).toBe('application/x-mpegURL');
+    expect(guessType('https://x/y.mp4')).toBe('video/mp4');
   });
 });
 

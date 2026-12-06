@@ -14,7 +14,9 @@ import type {
 const ERROR_CODES: Record<number, PlayerErrorCode> = { 2: 'NETWORK', 3: 'DECODE', 4: 'SRC_NOT_SUPPORTED' };
 
 export function guessType(src: string): SourceType {
-  return /\.mpd(\?|$)/i.test(src) ? 'application/dash+xml' : 'application/x-mpegURL';
+  if (/\.mpd(\?|$)/i.test(src)) return 'application/dash+xml';
+  if (/\.(mp4|m4v)(\?|$)/i.test(src)) return 'video/mp4';
+  return 'application/x-mpegURL';
 }
 
 /** Public facade. Consumers never see video.js types or events. */

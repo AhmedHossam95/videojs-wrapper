@@ -1,4 +1,4 @@
-export type SourceType = 'application/x-mpegURL' | 'application/dash+xml';
+export type SourceType = 'application/x-mpegURL' | 'application/dash+xml' | 'video/mp4';
 
 export interface PlayerSource {
   src: string;
