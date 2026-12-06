@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>videojs-wrapper demo</title>
+    <link rel="stylesheet" href="../dist/video-js.css" />
+    <style>
+      body {
+        background: #000;
+        color: #fff;
+        font-family: sans-serif;
+      }
+      #v {
+        width: 80vw;
+        height: 45vw;
+        max-height: 70vh;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>videojs-wrapper demo (build first: npm run build)</h3>
+    <input
+      id="url"
+      size="80"
+      placeholder="HLS/DASH/MP4 URL"
+      value="https://www.w3schools.com/tags/mov_bbb.mp4"
+    /><button id="go">Load</button>
+    <video id="v" playsinline></video>
+    <pre id="log"></pre>
+    <script src="../dist/videojs-wrapper.tv.js"></script>
+    <script>
+      var log = function (m) {
+        document.getElementById('log').textContent += m + '\n';
+      };
+      var p = new VideojsWrapper.Player(document.getElementById('v'));
+      ['ready', 'play', 'pause', 'ended', 'error', 'statechange'].forEach(function (e) {
+        p.on(e, function (x) {
+          log(e + ' ' + (x ? JSON.stringify(x) : ''));
+        });
+      });
+      document.getElementById('go').onclick = function () {
+        p.load({ src: document.getElementById('url').value });
+        p.play();
+      };
+    </script>
+  </body>
+</html>

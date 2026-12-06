@@ -1,0 +1,4 @@
+{
+  "presets": [["@babel/preset-env", { "targets": { "chrome": "38", "safari": "10" }, "modules": false, "loose": true }]],
+  "assumptions": { "noClassCalls": true, "superIsCallableConstructor": true, "constantSuper": true, "setPublicClassFields": true, "noDocumentAll": true, "iterableIsArray": true, "arrayLikeIsIterable": true, "objectRestNoSymbols": true, "skipForOfIteratorClosing": true, "setSpreadProperties": true }
+}
