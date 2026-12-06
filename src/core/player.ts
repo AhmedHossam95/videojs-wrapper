@@ -45,6 +45,8 @@ export class Player extends Emitter<PlayerEvents> {
 
   constructor(video: HTMLVideoElement, config: PlayerConfig = {}) {
     super();
+    // video.js' base CSS targets .video-js; without it the wrapper div is unsized and the video can be invisible.
+    video.classList.add('video-js');
     this.vjs = videojs(video, {
       controls: false, // headless: the app renders its own UI
       autoplay: !!config.autoplay,
