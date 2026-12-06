@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessType } from '../src/core/player';
+import { getPipSupport, guessType } from '../src/core/player';
 import { Emitter } from '../src/core/emitter';
 
 describe('guessType', () => {
@@ -24,5 +24,18 @@ describe('Emitter', () => {
     off();
     e.fire(2);
     expect(got).toEqual([1]);
+  });
+});
+
+describe('getPipSupport', () => {
+  it('reports none when the platform has no PiP (e.g. TVs)', () => {
+    const v = document.createElement('video');
+    expect(getPipSupport(v, document)).toBe('none');
+  });
+  it('detects webkit presentation mode (Safari)', () => {
+    const v = document.createElement('video') as HTMLVideoElement & Record<string, unknown>;
+    v.webkitSetPresentationMode = () => {};
+    v.webkitSupportsPresentationMode = () => true;
+    expect(getPipSupport(v, document)).toBe('webkit');
   });
 });

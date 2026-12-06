@@ -13,6 +13,25 @@ import type {
 
 const ERROR_CODES: Record<number, PlayerErrorCode> = { 2: 'NETWORK', 3: 'DECODE', 4: 'SRC_NOT_SUPPORTED' };
 
+type WebkitVideo = HTMLVideoElement & {
+  webkitSupportsPresentationMode?: (mode: string) => boolean;
+  webkitSetPresentationMode?: (mode: string) => void;
+  webkitPresentationMode?: string;
+};
+
+export function getPipSupport(el: HTMLVideoElement, doc: Document): 'standard' | 'webkit' | 'none' {
+  if (doc.pictureInPictureEnabled && !el.disablePictureInPicture && typeof el.requestPictureInPicture === 'function')
+    return 'standard';
+  const w = el as WebkitVideo;
+  if (typeof w.webkitSetPresentationMode === 'function' && w.webkitSupportsPresentationMode?.('picture-in-picture'))
+    return 'webkit';
+  return 'none';
+}
+
+export function isPipActive(el: HTMLVideoElement, doc: Document): boolean {
+  return doc.pictureInPictureElement === el || (el as WebkitVideo).webkitPresentationMode === 'picture-in-picture';
+}
+
 export function guessType(src: string): SourceType {
   if (/\.mpd(\?|$)/i.test(src)) return 'application/dash+xml';
   if (/\.(mp4|m4v)(\?|$)/i.test(src)) return 'video/mp4';
@@ -73,6 +92,49 @@ export class Player extends Emitter<PlayerEvents> {
     this.vjs.muted(m);
   }
 
+  /** True where the platform offers PiP (desktop Chrome/Safari; usually false on smart TVs). */
+  isPictureInPictureSupported(): boolean {
+    const el = this.videoEl();
+    return !!el && getPipSupport(el, document) !== 'none';
+  }
+
+  get isPictureInPictureActive(): boolean {
+    const el = this.videoEl();
+    return !!el && isPipActive(el, document);
+  }
+
+  /** Resolves false when unsupported or refused (e.g. no user gesture). Never throws. */
+  async enterPictureInPicture(): Promise<boolean> {
+    const el = this.videoEl();
+    if (!el) return false;
+    try {
+      const kind = getPipSupport(el, document);
+      if (kind === 'standard') await el.requestPictureInPicture();
+      else if (kind === 'webkit') (el as WebkitVideo).webkitSetPresentationMode?.('picture-in-picture');
+      else return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async exitPictureInPicture(): Promise<void> {
+    const el = this.videoEl();
+    if (!el) return;
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else (el as WebkitVideo).webkitSetPresentationMode?.('inline');
+    } catch {
+      /* ignore */
+    }
+  }
+
+  private videoEl(): HTMLVideoElement | null {
+    const tech = this.vjs.tech(true) as { el?: () => Element } | undefined;
+    const el = tech?.el?.();
+    return el instanceof HTMLVideoElement ? el : null;
+  }
+
   destroy(): void {
     this.clearListeners();
     this.vjs.dispose();
@@ -104,6 +166,8 @@ export class Player extends Emitter<PlayerEvents> {
     v.on('seeked', () => this.emit('seeked', undefined));
     v.on('timeupdate', () => this.emit('timeupdate', { currentTime: this.currentTime, duration: this.duration }));
     v.on('volumechange', () => this.emit('volumechange', { volume: v.volume() ?? 1, muted: !!v.muted() }));
+    v.on('enterpictureinpicture', () => this.emit('pipchange', { active: true }));
+    v.on('leavepictureinpicture', () => this.emit('pipchange', { active: false }));
     v.on('error', () => {
       const e = v.error();
       const err: PlayerError = {

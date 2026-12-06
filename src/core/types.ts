@@ -33,5 +33,6 @@ export interface PlayerEvents {
   seeked: void;
   timeupdate: { currentTime: number; duration: number };
   volumechange: { volume: number; muted: boolean };
+  pipchange: { active: boolean };
   error: PlayerError;
 }
